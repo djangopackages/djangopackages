@@ -1,5 +1,9 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-01]
+### Changed
+- ⬆️ Bump semver from 3.0.4 to 3.1.3 ([#1852](https://github.com/djangopackages/djangopackages/pull/1852))
+
 ## [2026-11-30]
 ### Changed
 - [prek]: auto-update hooks ([#1851](https://github.com/djangopackages/djangopackages/pull/1851))
