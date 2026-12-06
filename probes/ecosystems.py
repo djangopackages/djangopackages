@@ -24,8 +24,9 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-import httpx2
 from django.conf import settings
+
+from core import http
 from core.http import USER_AGENT
 
 REGISTRY_URL = "https://packages.ecosyste.ms/api/v1/registries/pypi.org/packages"
@@ -93,7 +94,7 @@ class EcosystemsClient:
         headers = {"Accept": "application/json", "User-Agent": user_agent}
         if contact_email:
             headers["From"] = contact_email
-        self._session = httpx2.Client(timeout=timeout, headers=headers)
+        self._session = http.client(timeout=timeout, headers=headers)
         self.bulk_timeout = bulk_timeout
         self.remaining: int | None = None
         self.requests = 0

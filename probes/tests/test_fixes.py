@@ -164,7 +164,7 @@ class TestTransientFailures:
     def test_pypi_status_codes(self, status, expected):
         import httpx2
 
-        with patch.object(httpx2, "head") as head:
+        with patch("core.http.head") as head:
             head.return_value = httpx2.Response(status)
             ok, _note = pypi_is_published("https://pypi.org/project/a/")
 
@@ -173,7 +173,7 @@ class TestTransientFailures:
     def test_pypi_unreachable_is_no_answer(self):
         import httpx2
 
-        with patch.object(httpx2, "head", side_effect=httpx2.ConnectError("down")):
+        with patch("core.http.head", side_effect=httpx2.ConnectError("down")):
             ok, _note = pypi_is_published("https://pypi.org/project/a/")
 
         assert ok is None

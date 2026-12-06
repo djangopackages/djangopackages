@@ -15,6 +15,7 @@ from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from core.utils import status_choices_switch
 from package import licenses
 from package.utils import maybe_set_documentation_url, usable_documentation_url
+from core import http
 from core.http import USER_AGENT
 
 logger = logging.getLogger(__name__)
@@ -266,7 +267,7 @@ class PyPIClient:
         user_agent: str = USER_AGENT,
         timeout: float | tuple[float, float] = 10.0,
     ):
-        self._session = httpx2.Client(
+        self._session = http.client(
             timeout=timeout,
             headers={
                 "Accept": "application/json",

@@ -26,7 +26,7 @@ def test_forgejo_handler_updates_package(package_forgejo):
     package_forgejo.save()
     assert package_forgejo.commit_count == 0
 
-    with patch("package.repos.forgejo.httpx2.get") as mock_get:
+    with patch("package.repos.forgejo.http.get") as mock_get:
         # Mock responses
         mock_resp_latest = Mock()
         mock_resp_latest.json.return_value = [
@@ -70,7 +70,7 @@ def test_forgejo_does_not_overwrite_existing_documentation_url(package_forgejo):
     handler = ForgejoHandler()
     handler.client = MockForgejoClient()
 
-    with patch("package.repos.forgejo.httpx2.get") as mock_get:
+    with patch("package.repos.forgejo.http.get") as mock_get:
         mock_resp_latest = Mock()
         mock_resp_latest.json.return_value = [
             {"commit": {"committer": {"date": "2025-01-01T00:00:00Z"}}}
