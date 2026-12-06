@@ -1,5 +1,6 @@
 import djclick as click
-import httpx2
+
+from core import http
 from dirty_equals import IsDate, IsTrueLike
 from rich import print
 
@@ -14,7 +15,7 @@ def command():
     products = Product.objects.filter(active=True).order_by("slug")
     for product in products:
         url = f"https://endoflife.date/api/{product.slug}.json"
-        response = httpx2.get(url)
+        response = http.get(url)
         release_list = response.json()
         for release_data in release_list:
             print(f"{product} == {release_data}")

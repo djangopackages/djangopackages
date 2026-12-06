@@ -1,5 +1,6 @@
 import djclick as click
-import httpx2
+
+from core import http
 from rich import print
 
 from package.models import Package
@@ -42,7 +43,7 @@ def command(limit):
         )
         for package in packages:
             try:
-                response = httpx2.get(package.repo_url, timeout=1.0)
+                response = http.get(package.repo_url, timeout=1.0)
                 history = response.history
                 if len(history):
                     new_packages = Package.objects.exclude(pk=package.pk).filter(

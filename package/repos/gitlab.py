@@ -6,6 +6,8 @@ from django.utils import timezone
 from gitlab import Gitlab
 from gitlab.exceptions import GitlabGetError
 
+from core.http import USER_AGENT
+
 from .base_handler import BaseHandler, RepoRateLimitError
 
 
@@ -41,7 +43,9 @@ class GitLabHandler(BaseHandler):
 
         if base_url not in self._client_cache:
             token = settings.GITLAB_TOKEN if base_url == self.url else None
-            self._client_cache[base_url] = Gitlab(base_url, private_token=token)
+            self._client_cache[base_url] = Gitlab(
+                base_url, private_token=token, user_agent=USER_AGENT
+            )
 
         return self._client_cache[base_url]
 
