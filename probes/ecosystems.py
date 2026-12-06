@@ -26,6 +26,7 @@ from typing import Any
 
 import httpx2
 from django.conf import settings
+from core.http import USER_AGENT
 
 REGISTRY_URL = "https://packages.ecosyste.ms/api/v1/registries/pypi.org/packages"
 BULK_URL = "https://packages.ecosyste.ms/api/v1/packages/bulk_lookup"
@@ -82,7 +83,7 @@ class EcosystemsClient:
     def __init__(
         self,
         *,
-        user_agent: str = "djangopackages/probes (+https://djangopackages.org)",
+        user_agent: str = USER_AGENT,
         timeout: float = 10.0,
         bulk_timeout: float = BULK_TIMEOUT,
         contact_email: str | None = None,

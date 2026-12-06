@@ -14,7 +14,8 @@ from __future__ import annotations
 import re
 
 import django
-import httpx2
+
+from core import http
 from packaging.version import Version
 
 DOCS = "https://raw.githubusercontent.com/django/django/main/docs"
@@ -267,7 +268,7 @@ def released(
 
 
 def fetch(url: str) -> str:
-    response = httpx2.get(url, timeout=30)
+    response = http.get(url, timeout=30)
     response.raise_for_status()
     return response.text
 

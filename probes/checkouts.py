@@ -295,6 +295,7 @@ def pypi_is_published(
     """
     import httpx2
 
+    from core import http
     from package.pypi import PyPIClient
 
     name = (pypi_url or "").strip().strip("/").rsplit("/", 1)[-1]
@@ -303,7 +304,7 @@ def pypi_is_published(
 
     url = PyPIClient().get_package_json_url(name)
     try:
-        response = httpx2.head(url, timeout=timeout, follow_redirects=True)
+        response = http.head(url, timeout=timeout, follow_redirects=True)
     except httpx2.RequestError as exc:
         return None, f"pypi unreachable: {type(exc).__name__}"
 

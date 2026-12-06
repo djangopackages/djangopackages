@@ -7,6 +7,8 @@ from github3.exceptions import NotFoundError
 
 from package.utils import maybe_set_documentation_url, uniquer
 
+from core.http import USER_AGENT
+
 from .base_handler import BaseHandler, RepoRateLimitError
 
 
@@ -35,6 +37,8 @@ class GitHubHandler(BaseHandler):
             self.github = login(token=settings.GITHUB_TOKEN)
         else:
             self.github = GitHub()
+        # github3.py would send "github3.py/<version>".
+        self.github.session.headers["User-Agent"] = USER_AGENT
 
     def _get_repo(self, package):
         repo_name = package.repo_name()
