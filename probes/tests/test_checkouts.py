@@ -197,7 +197,9 @@ class TestScanCheckout:
 
         result = scan_checkout(tmp_path, ("django", "rest_framework"))
 
-        assert result.usage["rest_framework.views.APIView"] == 2
+        # One: the subclass. The import itself has not counted since
+        # django-probe 0.6.0.
+        assert result.usage["rest_framework.views.APIView"] == 1
 
     def test_an_empty_checkout_scans_to_nothing(self, tmp_path):
         result = scan_checkout(tmp_path)
@@ -306,8 +308,9 @@ class TestSettingsAreKeptDistinct:
 
         result = scan_checkout(tmp_path)
 
-        # Two: the import, and the unrecognised setting folded onto it.
-        assert result.usage["django.conf.settings"] == 2
+        # One: the unrecognised setting folded onto the bare path. The
+        # import itself has not counted since django-probe 0.6.0.
+        assert result.usage["django.conf.settings"] == 1
         assert result.settings_used == {}
 
 
