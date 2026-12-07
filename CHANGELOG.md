@@ -1,5 +1,10 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-06]
+### Changed
+- Send a djangopackages User-Agent on all outbound HTTP ([#1855](https://github.com/djangopackages/djangopackages/pull/1855))
+- ⬆️ Bump the all-dependencies group with 11 updates ([#1853](https://github.com/djangopackages/djangopackages/pull/1853))
+
 ## [2026-12-01]
 ### Changed
 - ⬆️ Bump semver from 3.0.4 to 3.1.3 ([#1852](https://github.com/djangopackages/djangopackages/pull/1852))
