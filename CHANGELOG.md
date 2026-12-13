@@ -1,5 +1,9 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-12]
+### Changed
+- ⬆️ Bump the all-dependencies group with 9 updates ([#1856](https://github.com/djangopackages/djangopackages/pull/1856))
+
 ## [2026-12-06]
 ### Changed
 - Send a djangopackages User-Agent on all outbound HTTP ([#1855](https://github.com/djangopackages/djangopackages/pull/1855))
