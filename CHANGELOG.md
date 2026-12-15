@@ -1,5 +1,9 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-14]
+### Changed
+- [prek]: auto-update hooks ([#1857](https://github.com/djangopackages/djangopackages/pull/1857))
+
 ## [2026-12-12]
 ### Changed
 - ⬆️ Bump the all-dependencies group with 9 updates ([#1856](https://github.com/djangopackages/djangopackages/pull/1856))
