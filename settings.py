@@ -281,10 +281,12 @@ if SENTRY_DSN := env("DJANGO_SENTRY_DSN", default=None):
         integrations=[DjangoIntegration(), RedisIntegration()],
         release=f"{__version__}",
         traces_sample_rate=env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.025),
-        profiles_sample_rate=env.float("SENTRY_PROFILES_SAMPLE_RATE", default=0.1),
-        # If you wish to associate users to errors (assuming you are using
-        # django.contrib.auth) you may enable sending PII data.
-        send_default_pii=True,
+        # sentry-sdk 3 replaced profiles_sample_rate; "trace" lifecycle profiles sampled transactions like before
+        profile_session_sample_rate=env.float(
+            "SENTRY_PROFILES_SAMPLE_RATE", default=0.1
+        ),
+        profile_lifecycle="trace",
+        # sentry-sdk 3 dropped send_default_pii; user info is collected by default via data_collection
     )
 
 
