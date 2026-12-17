@@ -3,6 +3,8 @@ from warnings import warn
 
 import httpx2
 
+from core import http
+
 from .base_handler import BaseHandler
 
 API_TARGET = "https://api.bitbucket.org/2.0/repositories"
@@ -22,7 +24,7 @@ class BitbucketHandler(BaseHandler):
 
         # Fetch the most recent commit
         commits_url = f"{base_url}/commits?pagelen=1"
-        resp = httpx2.get(commits_url)
+        resp = http.get(commits_url)
         resp.raise_for_status()
         data = resp.json()
 
@@ -42,7 +44,7 @@ class BitbucketHandler(BaseHandler):
         total_commits = 0
         next_url = f"{base_url}/commits?pagelen=100"
         while next_url:
-            resp = httpx2.get(next_url)
+            resp = http.get(next_url)
             resp.raise_for_status()
             page_data = resp.json()
             total_commits += len(page_data.get("values", []))
@@ -56,7 +58,7 @@ class BitbucketHandler(BaseHandler):
         next_url = f"{base_url}/commits?since={since_str}&pagelen=100"
         all_commits = []
         while next_url:
-            resp = httpx2.get(next_url)
+            resp = http.get(next_url)
             resp.raise_for_status()
             data = resp.json()
             all_commits.extend(data.get("values", []))

@@ -1,5 +1,70 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-14]
+### Changed
+- [prek]: auto-update hooks ([#1857](https://github.com/djangopackages/djangopackages/pull/1857))
+
+## [2026-12-12]
+### Changed
+- ⬆️ Bump the all-dependencies group with 9 updates ([#1856](https://github.com/djangopackages/djangopackages/pull/1856))
+
+## [2026-12-06]
+### Changed
+- Send a djangopackages User-Agent on all outbound HTTP ([#1855](https://github.com/djangopackages/djangopackages/pull/1855))
+- ⬆️ Bump the all-dependencies group with 11 updates ([#1853](https://github.com/djangopackages/djangopackages/pull/1853))
+
+## [2026-12-01]
+### Changed
+- ⬆️ Bump semver from 3.0.4 to 3.1.3 ([#1852](https://github.com/djangopackages/djangopackages/pull/1852))
+
+## [2026-11-30]
+### Changed
+- [prek]: auto-update hooks ([#1851](https://github.com/djangopackages/djangopackages/pull/1851))
+
+## [2026-11-26]
+### Changed
+- ⬆️ Bump the all-dependencies group with 11 updates ([#1850](https://github.com/djangopackages/djangopackages/pull/1850))
+
+## [2026-11-23]
+### Changed
+- [prek]: auto-update hooks ([#1849](https://github.com/djangopackages/djangopackages/pull/1849))
+
+## [2026-11-18]
+### Changed
+- ⬆️ Bump the all-dependencies group with 9 updates ([#1848](https://github.com/djangopackages/djangopackages/pull/1848))
+
+## [2026-11-16]
+### Changed
+- [prek]: auto-update hooks ([#1847](https://github.com/djangopackages/djangopackages/pull/1847))
+
+## [2026-11-14]
+### Changed
+- ⬆️ Bump opentelemetry-api from 1.45.1 to 1.45.2 ([#1845](https://github.com/djangopackages/djangopackages/pull/1845))
+- ⬆️ Bump dnspython from 2.9.0 to 2.9.2 ([#1846](https://github.com/djangopackages/djangopackages/pull/1846))
+- ⬆️ Bump soupsieve from 2.9 to 4.0 ([#1844](https://github.com/djangopackages/djangopackages/pull/1844))
+
+## [2026-11-12]
+### Changed
+- Give ecosyste.ms bulk lookups a 90 second timeout ([#1843](https://github.com/djangopackages/djangopackages/pull/1843))
+
+## [2026-11-11]
+### Changed
+- ⬆️ Bump the all-dependencies group with 7 updates ([#1842](https://github.com/djangopackages/djangopackages/pull/1842))
+
+## [2026-11-10]
+### Changed
+- Screen PyPI candidates and batch ecosyste.ms lookups ([#1841](https://github.com/djangopackages/djangopackages/pull/1841))
+- Store trove classifiers on candidates instead of a framework column ([#1840](https://github.com/djangopackages/djangopackages/pull/1840))
+- Record PyPI discovery results as candidates for review ([#1839](https://github.com/djangopackages/djangopackages/pull/1839))
+- Give grid features a type and validate cells against it ([#1837](https://github.com/djangopackages/djangopackages/pull/1837))
+- Drop python-dateutil and take the dependency bumps from #1829 ([#1836](https://github.com/djangopackages/djangopackages/pull/1836))
+
+## [2026-11-09]
+### Changed
+- Add Django and Python version filters to the package lists ([#1835](https://github.com/djangopackages/djangopackages/pull/1835))
+- Add per-row package pages to the probe stats tables ([#1834](https://github.com/djangopackages/djangopackages/pull/1834))
+- [prek]: auto-update hooks ([#1832](https://github.com/djangopackages/djangopackages/pull/1832))
+
 ## [2026-11-06]
 ### Changed
 - Collapse empty feature rows in grid comparisons ([#1831](https://github.com/djangopackages/djangopackages/pull/1831))

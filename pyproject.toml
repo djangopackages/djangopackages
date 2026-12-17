@@ -1,5 +1,5 @@
 [tool.bumpver]
-current_version = "2026.11.10"
+current_version = "2026.12.5"
 version_pattern = "YYYY.MM.INC1"
 commit_message = ":bookmark: bump version {old_version} -> {new_version} [skip ci]"
 commit = true
@@ -93,7 +93,7 @@ dependencies = [
     "django-reversion",
     "django-secure",
     "django-structlog",
-    "django-tailwind-cli>=4.8.1",
+    "django-tailwind-cli>=4.10.0",
     "django-waffle",
     "Django>5.0",
     "djangorestframework<3.19",
@@ -116,12 +116,11 @@ dependencies = [
     "pydantic",
     "PyGithub",
     "pypistats",
-    "python-dateutil",
     "python-gitlab",
     "pytz",
     "rich",
     "sentry-sdk",
-    "social-auth-app-django==7.2.0",
+    "social-auth-app-django==8.2.0",
     "social-auth-core",
     "sqlite-utils",
     "structlog",
@@ -130,7 +129,7 @@ dependencies = [
     "whitenoise",
     # Redis support
     "redis",
-    "blessed>=1.52.0",
+    "blessed>=1.53.0",
 ]
 
 [dependency-groups]
@@ -162,7 +161,7 @@ docs = [
   "zensical",
   # 2.0.3 switched from griffe to griffelib; older releases install a second
   # top-level `griffe` package that collides with the one pydantic-ai pulls in.
-  "mkdocstrings-python>=2.0.10",
+  "mkdocstrings-python>=2.0.11",
 ]
 
 maintenance = [

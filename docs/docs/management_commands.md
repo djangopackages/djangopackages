@@ -211,21 +211,96 @@ and lists the ones we do not index yet. It reads the public BigQuery dataset
 `bigquery-public-data.pypi.distribution_metadata`, which has one row per
 uploaded file with its classifiers and upload time, so it can answer both
 "what was tagged `Framework :: Wagtail` in the last 7 days" and "everything
-ever tagged". The result is a review list split into packages we already
-have (matched by PyPI name) and packages new to us. Nothing is created.
+ever tagged". The result is split into packages we already have (matched by
+PyPI name) and packages new to us. No `Package` is created.
+
+Every new name is saved as a `probes.Candidate`, the review queue in the
+admin under Probes. The row keeps what the BigQuery query said (version,
+summary, upload dates and the latest upload's trove classifiers) and, after one request to PyPI, the project's `info`
+block minus the long description plus the earliest upload per release: author,
+`requires_dist`, project URLs, release count and first release date. The
+repository link is resolved from the project URLs the same way `pypi_import`
+does it. Then [packages.ecosyste.ms](https://packages.ecosyste.ms), which
+indexes PyPI and the forges together, is asked through its bulk lookup, 100
+names a request, for the repository's stars, age,
+forks, commit counts, monthly downloads, dependents, advisories and the PyPI
+maintainers, and for the repository URL when PyPI named none. Their index lags
+PyPI by a few days for brand-new names, so a miss is retried on later runs.
+Anonymous use allows 5,000 requests a day; each response says how many are
+left, and a run stops asking once fewer than 500 remain, leaving the rest for
+the next run.
+Set `ECOSYSTEMS_CONTACT_EMAIL` to a project address to join their polite
+pool, which they ask of regular users (see https://ecosyste.ms/api); it is
+sent as the `From` header. Running again refreshes those fields and never
+changes a row's status, so a name rejected once stays rejected.
 
 ```shell
 just run pypi_discover --framework wagtail --days 7        # the weekly feed
 just run pypi_discover --framework django --all --csv   # backfill, saved as CSV
 just run pypi_discover --framework django-cms --estimate   # bytes it would scan
+just run pypi_discover --framework django --no-record      # print only
 ```
 
+`--no-record` prints without writing candidates. `--no-enrich` records them
+without asking PyPI or ecosyste.ms. `--enrich-limit N` caps the PyPI requests
+for a run and `--ecosystems-limit N` the names sent to ecosyste.ms; neither is
+capped by default, and candidates still missing details are picked up next
+time. A name
+PyPI answers 404 for is stamped as removed and not asked again unless
+BigQuery sees a newer upload. `--no-screen` skips the screening pass that
+otherwise runs at the end.
 `--show-tracked` also prints the matches we already index. `--csv` saves the
 whole list, new and indexed rows with a `status` column, to
 `MEDIA_ROOT/pypi-discover/<framework>-<7d|all>-<date>.csv`, which in
 production is served at `https://djangopackages.org/media/pypi-discover/`, so
 the file can be pulled without a shell. `--estimate` is a BigQuery dry run,
-which costs nothing and reports the bytes the query would scan. There is no classifier for Django REST Framework, so it is not an option.
+which costs nothing and reports the bytes the query would scan. There is no
+classifier for Django REST Framework, so it is not an option.
+
+### Reviewing candidates
+
+In the admin, Probes, PyPI candidates. Each row is `new`, `held`, `approved`,
+`rejected` or `imported`. The framework column and filter are read from the
+stored classifiers, so a Wagtail package found by the Django run still shows
+as Wagtail. The list shows the release count, first release
+date, whether `django` is in `requires_dist`, the repository, its stars and
+creation date, monthly downloads and dependent repositories. Three
+actions: **Approve and import as packages** runs `pypi_import` for the
+selection and links the package it made; **Hold for review** and **Reject**
+record who decided and when. Rejected names are never offered again.
+
+### Screening
+
+Every `pypi_discover` run ends by screening the candidates, and
+`screen_candidates` does the same on demand: a dry run by default that
+prints each reason with a count and examples, `--apply` to save.
+
+```bash
+just run screen_candidates            # what would change
+just run screen_candidates --apply    # save reasons, hold flagged rows
+```
+
+Each rule adds a reason code to the row, shown in the admin's screening
+column and filter. A strong reason alone, or two weak ones, moves a `new`
+row to `held`; a held row whose reasons clear goes back to `new`.
+Screening never rejects, and never touches a row a person has reviewed or
+one that is approved, rejected or imported.
+
+- Strong: PyPI no longer has the project (deleted by its author or removed
+  by PyPI, which is how most malware ends up); the name misspells django
+  (`djnago`, `djagno`, `dajngo`); 15 or more releases at four or more a
+  week.
+- Weak: no django, wagtail or django-cms in `requires_dist`; no
+  repository, or one ecosyste.ms cannot see, that is a fork, or whose name
+  shares nothing with the package; security advisories; no stars,
+  dependents or downloads; an empty or placeholder summary; first uploaded
+  in the same minute as two or more other candidates; the same author
+  email as two or more other candidates new in the last 90 days.
+- Informational, never counted: first upload in the last 30 days, and a
+  repository created a month or more after the first release.
+
+The rules live in `probes/screening.py`. None download or run package
+code.
 
 ### Setup
 
@@ -272,8 +347,12 @@ fetches from PyPI and reports what would be created without writing.
 `package.tasks.import_from_pypi_task`, one task per name, which is the shape
 a scheduled job would use.
 
-There is no scheduled job, on purpose. Nothing filters spam or malware out of
-the discovery feed, so a person reviews the list before this runs. See #1810.
+Importing a name also marks its candidate row, if there is one, as
+`imported` and links the package.
+
+There is no scheduled import, on purpose. Nothing filters spam or malware out
+of the discovery feed yet, so a person reviews the candidates in the admin
+before this runs. See #1810 and #1838.
 
 ## pypi_find_missing
 

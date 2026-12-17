@@ -7,6 +7,8 @@ import re
 from datetime import timedelta
 
 import httpx2
+
+from core import http
 from django.utils import timezone
 
 
@@ -116,7 +118,7 @@ class BaseHandler:
         """
         Helpful utility method to do a quick GET for JSON data.
         """
-        r = httpx2.get(target)
+        r = http.get(target)
         if r.status_code == 429:
             raise RepoRateLimitError("repo rate limit reached")
         if r.status_code != 200:
