@@ -48,7 +48,7 @@ class FunctionalPackageTest(TestCase):
 
         self.assertContains(
             response,
-            "[![Latest on Django Packages](https://img.shields.io/badge/PyPI-testability-tags-8c3c26.svg)](https://djangopackages.org/packages/p/testability/)",
+            "[![Published on Django Packages](https://img.shields.io/badge/Published%20on-Django%20Packages-0c3c26)](https://djangopackages.org/packages/p/testability/)",
         )
 
     @override_flag("enabled_packages_score_values", active=False)
