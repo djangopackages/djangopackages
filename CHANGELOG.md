@@ -1,5 +1,11 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-17]
+### Changed
+- 🐛 Fix Sentry init for sentry-sdk 3 ([#1861](https://github.com/djangopackages/djangopackages/pull/1861))
+- ⬆️ Bump the all-dependencies group with 9 updates ([#1858](https://github.com/djangopackages/djangopackages/pull/1858))
+- 🐛 fix the README badge link ([#1860](https://github.com/djangopackages/djangopackages/pull/1860))
+
 ## [2026-12-14]
 ### Changed
 - [prek]: auto-update hooks ([#1857](https://github.com/djangopackages/djangopackages/pull/1857))
