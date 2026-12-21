@@ -3,18 +3,23 @@
 {% load humanize i18n page_metadata_tags %}
 
 {% block metadata %}
-    {% page_metadata page_title="Probe stats" %}
-    <meta name="robots" content="noindex, nofollow">
+    {% page_metadata page_title="Ecosystem Stats" %}
+    {% comment %}
+        Indexable, but not followed: the rows link to over ten thousand
+        per-symbol pages, and each one is a full scan on a cold cache.
+    {% endcomment %}
+    <meta name="robots" content="nofollow">
 {% endblock metadata %}
 
 {% block content %}
     <div class="mx-auto max-w-5xl px-4 py-8">
-        <h1 class="text-foreground text-3xl font-bold">{% translate "Probe stats" %}</h1>
+        <h1 class="text-foreground text-3xl font-bold">{% translate "Ecosystem Stats" %}</h1>
         <p class="text-muted-foreground mt-2 max-w-3xl">
             {% blocktranslate %}
-                What our scans of the packages we index add up to. Unlisted and
-                noindex, but not private: everything here is read from public
-                source and public metadata.
+                What the packages we index claim to support, and what their
+                source actually uses: Django and Python versions, the APIs and
+                settings they reach for, and the removed APIs some still call.
+                Everything here is read from public source and public metadata.
             {% endblocktranslate %}
         </p>
 

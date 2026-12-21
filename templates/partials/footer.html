@@ -23,6 +23,10 @@
                     <i class="ph-bold ph-file-py"></i>
                     {% translate "Readiness" %}
                 </a>
+                <a href="{% url 'probes:stats' %}" class="flex items-center gap-2 opacity-90 hover:opacity-100">
+                    <i class="ph-bold ph-chart-bar"></i>
+                    {% translate "Ecosystem Stats" %}
+                </a>
                 <a href="{% url 'apiv4:api-root' %}" class="flex items-center gap-2 opacity-90 hover:opacity-100">
                     <i class="ph-bold ph-plugs"></i>
                     {% translate "API" %}
