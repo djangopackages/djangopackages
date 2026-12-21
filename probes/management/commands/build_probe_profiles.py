@@ -89,7 +89,7 @@ def command(slugs: tuple[str, ...], limit: int | None, min_score: int, dry_run: 
         )
 
     if not dry_run:
-        probe_stats.invalidate()
+        probe_stats.refresh()
 
     suffix = "  [dim](dry run)[/dim]" if dry_run else ""
     rprint(

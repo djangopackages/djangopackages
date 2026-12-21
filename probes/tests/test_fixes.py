@@ -326,3 +326,78 @@ class TestStatsCacheGeneration:
         stats.invalidate()
 
         assert stats.cached("x", builder) == 2
+
+    def test_warm_builds_every_rollup_once(self, real_cache, monkeypatch):
+        calls = []
+
+        def counting(name):
+            def builder():
+                calls.append(name)
+                return [name]
+
+            return builder
+
+        monkeypatch.setattr(
+            stats, "ROLLUPS", {name: counting(name) for name in stats.ROLLUPS}
+        )
+
+        stats.warm()
+        assert sorted(calls) == sorted(stats.ROLLUPS)
+
+        # A page read after warming is served from the cache.
+        assert stats.rollup("symbols") == ["symbols"]
+        assert calls.count("symbols") == 1
+
+    def test_unresolved_reuses_the_cached_symbols(self, real_cache, monkeypatch):
+        queries = []
+        real_symbol_rows = stats.symbol_rows
+
+        def counting_symbol_rows():
+            queries.append(1)
+            return real_symbol_rows()
+
+        # Both names, so a direct call to symbol_rows would count too.
+        monkeypatch.setattr(stats, "symbol_rows", counting_symbol_rows)
+        monkeypatch.setitem(stats.ROLLUPS, "symbols", counting_symbol_rows)
+
+        stats.warm()
+
+        assert len(queries) == 1
+
+    def test_unresolved_leaves_the_cached_symbols_alone(self, real_cache):
+        baker.make(
+            PackageProbe,
+            symbols=[
+                {
+                    "symbol": "django.utils.translation.ugettext_lazy",
+                    "count": 2,
+                    "library": "django",
+                }
+            ],
+        )
+        baker.make(
+            ProbeSymbol,
+            kind=ProbeSymbol.Kind.SYMBOL,
+            library="django",
+            name="django.utils.translation.ugettext_lazy",
+            removed_in="9.9",
+        )
+
+        gone = stats.rollup("unresolved")
+
+        assert [row.note for row in gone] == ["9.9"]
+        assert [row.note for row in stats.rollup("symbols")] == [""]
+
+    def test_refresh_starts_a_new_generation_already_filled(
+        self, real_cache, monkeypatch
+    ):
+        builds = []
+        monkeypatch.setattr(
+            stats, "ROLLUPS", {"x": lambda: builds.append(1) or len(builds)}
+        )
+
+        assert stats.rollup("x") == 1
+        stats.refresh()
+        assert builds == [1, 1]
+        assert stats.rollup("x") == 2
+        assert builds == [1, 1]
