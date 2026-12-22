@@ -1,5 +1,9 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-21]
+### Changed
+- [prek]: auto-update hooks ([#1862](https://github.com/djangopackages/djangopackages/pull/1862))
+
 ## [2026-12-17]
 ### Changed
 - 🐛 Fix Sentry init for sentry-sdk 3 ([#1861](https://github.com/djangopackages/djangopackages/pull/1861))
