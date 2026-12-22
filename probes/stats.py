@@ -8,13 +8,15 @@ need a migration every time Django grew an API.
 
 The queries scan the whole table, so each one is cached. Nothing here is
 live data: a probe profile only changes when a scan runs, and the
-commands that write one call `invalidate()` when they finish.
+commands that write one call `refresh()` when they finish, which starts
+a new generation and rebuilds every roll-up so no visitor waits on it.
 """
 
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
 
 import django
 from django.core.cache import cache
@@ -25,7 +27,12 @@ from probes import removals
 from probes.models import SETTINGS_PREFIX, ProbeSymbol
 from probes.version_support import FRAMEWORK_CLASSIFIERS
 
-CACHE_SECONDS = 60 * 15
+# A backstop, not the freshness rule. Entries belong to a generation and
+# `invalidate()` retires them all when the data changes, so expiring them
+# on a clock only made the next visitor rebuild every table for nothing.
+# A day is long enough for that to be rare and short enough that a write
+# path which forgets to invalidate is still picked up by tomorrow.
+CACHE_SECONDS = 60 * 60 * 24
 GENERATION_KEY = "probe-stats:generation"
 
 # Vocabulary, so the page and the code agree on what to call things.
@@ -424,12 +431,14 @@ def unresolved_rows() -> list[Row]:
         .values_list("name", "removed_in")
     )
 
+    # The cached symbols table, not a fresh query: it is the same full
+    # unnest over every profile, and the stats page has always just
+    # built it.
     gone = []
-    for row in symbol_rows():
+    for row in rollup("symbols"):
         version = curated.get(row.label) or removals.removed_in(row.label)
         if version:
-            row.note = version
-            gone.append(row)
+            gone.append(replace(row, note=version))
     return gone
 
 
@@ -482,3 +491,47 @@ def cached(name: str, builder):
         value = builder()
         cache.set(key, value, CACHE_SECONDS)
     return value
+
+
+# Every roll-up the stats page and the package list read, by cache name.
+# Named once here so `warm()` builds exactly what the pages ask for.
+ROLLUPS: dict[str, Callable[[], object]] = {
+    "totals": totals,
+    "django_versions": lambda: version_rows("django_versions"),
+    "python_versions": lambda: version_rows("python_versions"),
+    "django_source": lambda: source_rows("django_source"),
+    "python_source": lambda: source_rows("python_source"),
+    "wagtail_versions": lambda: framework_version_rows("wagtail"),
+    "django_cms_versions": lambda: framework_version_rows("django-cms"),
+    "libraries": library_rows,
+    "patterns": pattern_rows,
+    "settings": setting_rows,
+    "symbols": symbol_rows,
+    "dependencies": dependency_rows,
+    "unresolved": unresolved_rows,
+}
+
+
+def rollup(name: str):
+    """One named roll-up, from the cache when this generation has it."""
+    return cached(name, ROLLUPS[name])
+
+
+def warm() -> None:
+    """Build every roll-up for the current generation.
+
+    Symbols come before unresolved in ROLLUPS, so the removed-API table
+    reuses the symbols it filters rather than querying for them again.
+    """
+    for name in ROLLUPS:
+        rollup(name)
+
+
+def refresh() -> None:
+    """Start a new generation and fill it, for code that just wrote data.
+
+    Takes a few seconds against production, which is fine for a
+    management command and the reason the admin only invalidates.
+    """
+    invalidate()
+    warm()

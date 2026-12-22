@@ -71,7 +71,7 @@ def command(keep_checkouts: bool, dry_run: bool):
         return
 
     if removed:
-        probe_stats.invalidate()
+        probe_stats.refresh()
 
     rprint(f"dropped {removed:,} profiles")
     if freed:

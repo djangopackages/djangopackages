@@ -113,7 +113,7 @@ def command(libraries: tuple[str, ...], prune: bool, dry_run: bool):
                 ).delete()
             zeroed = stale.update(packages=0, uses=0, counted_at=timestamp)
 
-        probe_stats.invalidate()
+        probe_stats.refresh()
 
     rprint(
         f"catalogue rows {len(rows):,}  created {created:,}  updated {updated:,}"

@@ -143,7 +143,7 @@ def command(
                 rprint(f"  [dim]patterns: {hits}[/dim]")
 
     if scanned and not dry_run:
-        probe_stats.invalidate()
+        probe_stats.refresh()
 
     rprint(
         f"\nscanned {scanned:,}  unchanged {unchanged:,}  "

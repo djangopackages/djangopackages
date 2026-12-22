@@ -29,11 +29,11 @@ from probes.models import Library
 
 
 def _totals():
-    return probe_stats.cached("totals", probe_stats.totals)
+    return probe_stats.rollup("totals")
 
 
 def _unresolved_rows():
-    return probe_stats.cached("unresolved", probe_stats.unresolved_rows)
+    return probe_stats.rollup("unresolved")
 
 
 def _gone_label():
@@ -97,7 +97,7 @@ SECTIONS: dict[str, SectionSpec] = {
                 (_("Uses"), "uses"),
                 (_("Scanned for"), "extra"),
             ),
-            rows=lambda: probe_stats.cached("libraries", probe_stats.library_rows),
+            rows=lambda: probe_stats.rollup("libraries"),
             users=probe_stats.library_users,
         ),
         SectionSpec(
@@ -108,7 +108,7 @@ SECTIONS: dict[str, SectionSpec] = {
                 (_("Packages"), "packages"),
                 (_("Hits"), "uses"),
             ),
-            rows=lambda: probe_stats.cached("patterns", probe_stats.pattern_rows),
+            rows=lambda: probe_stats.rollup("patterns"),
             users=probe_stats.pattern_users,
         ),
         SectionSpec(
@@ -119,7 +119,7 @@ SECTIONS: dict[str, SectionSpec] = {
                 (_("Packages"), "packages"),
                 (_("Uses"), "uses"),
             ),
-            rows=lambda: probe_stats.cached("settings", probe_stats.setting_rows),
+            rows=lambda: probe_stats.rollup("settings"),
             users=probe_stats.setting_users,
         ),
         SectionSpec(
@@ -130,7 +130,7 @@ SECTIONS: dict[str, SectionSpec] = {
                 (_("Packages"), "packages"),
                 (_("Uses"), "uses"),
             ),
-            rows=lambda: probe_stats.cached("symbols", probe_stats.symbol_rows),
+            rows=lambda: probe_stats.rollup("symbols"),
             users=probe_stats.symbol_users,
             facet_param="library",
             facet_label=_("Library"),
@@ -145,9 +145,7 @@ SECTIONS: dict[str, SectionSpec] = {
                 (_("Depended on by"), "packages"),
                 (_("Required by"), "extra"),
             ),
-            rows=lambda: probe_stats.cached(
-                "dependencies", probe_stats.dependency_rows
-            ),
+            rows=lambda: probe_stats.rollup("dependencies"),
             users=probe_stats.dependency_users,
             counts_uses=False,
         ),
@@ -293,26 +291,12 @@ class ProbeStatsView(SectionMixin, TemplateView):
         counts.removed_symbols = len(_unresolved_rows())
 
         context["totals"] = counts
-        context["django_versions"] = probe_stats.cached(
-            "django_versions", lambda: probe_stats.version_rows("django_versions")
-        )
-        context["python_versions"] = probe_stats.cached(
-            "python_versions", lambda: probe_stats.version_rows("python_versions")
-        )
-        context["django_sources"] = probe_stats.cached(
-            "django_source", lambda: probe_stats.source_rows("django_source")
-        )
-        context["python_sources"] = probe_stats.cached(
-            "python_source", lambda: probe_stats.source_rows("python_source")
-        )
-        context["wagtail_versions"] = probe_stats.cached(
-            "wagtail_versions",
-            lambda: probe_stats.framework_version_rows("wagtail"),
-        )
-        context["django_cms_versions"] = probe_stats.cached(
-            "django_cms_versions",
-            lambda: probe_stats.framework_version_rows("django-cms"),
-        )
+        context["django_versions"] = probe_stats.rollup("django_versions")
+        context["python_versions"] = probe_stats.rollup("python_versions")
+        context["django_sources"] = probe_stats.rollup("django_source")
+        context["python_sources"] = probe_stats.rollup("python_source")
+        context["wagtail_versions"] = probe_stats.rollup("wagtail_versions")
+        context["django_cms_versions"] = probe_stats.rollup("django_cms_versions")
         context["libraries"] = Library.objects.filter(scan=True).order_by("import_name")
         context["sections"] = [
             self.overview_section(spec) for spec in SECTIONS.values()

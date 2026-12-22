@@ -567,9 +567,7 @@ class BasePackageListView(ListView):
         """
         if not hasattr(self, "_version_choices"):
             self._version_choices = {
-                param: probe_stats.cached(
-                    column, lambda column=column: probe_stats.version_rows(column)
-                )
+                param: probe_stats.rollup(column)
                 for param, column in self.VERSION_FILTERS
             }
         return self._version_choices
