@@ -13,6 +13,14 @@ def test_footer_links_mastodon_with_rel_me(client):
 
 
 @pytest.mark.django_db
+def test_footer_links_ecosystem_stats(client):
+    html = client.get(reverse("home")).content.decode()
+
+    assert f'href="{reverse("probes:stats")}"' in html
+    assert "Ecosystem Stats" in html
+
+
+@pytest.mark.django_db
 def test_footer_shows_the_deployed_version(client):
     from core import __version__
 

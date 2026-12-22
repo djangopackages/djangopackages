@@ -1,8 +1,9 @@
-"""The probe stats pages.
+"""The probe stats pages, shown to visitors as Ecosystem Stats.
 
-Unlisted rather than private. Nothing here is secret, and a password
-would only stop us looking at it, so these are kept out of the nav and
-the sitemap and marked noindex instead.
+Linked from the footer. The overview is indexable; the per-table and
+per-symbol pages stay noindex, and the overview asks crawlers not to
+follow its links, because there are over ten thousand per-symbol pages
+and each one costs a full scan on a cold cache.
 
 Two views over the same six tables: an overview that shows the head of
 each, and a page per table that shows all of it with a search box. The
@@ -249,13 +250,11 @@ class SectionMixin:
 
 
 class ProbeStatsView(SectionMixin, TemplateView):
-    """Unlisted dashboard of what the probe profiles add up to.
+    """Ecosystem Stats: what the probe profiles add up to.
 
     No login, because there is nothing here that is not already public
-    once a package page shows it, and asking for a password would only
-    stop us looking at it. Kept out of the nav and the sitemap, and
-    noindex, because it is a working tool rather than a page for
-    visitors.
+    once a package page shows it. Linked from the footer and indexable,
+    but marked nofollow so crawlers stay off the per-symbol pages.
 
     Every table is its own paginator with its own query parameter, so
     paging through the symbols does not reset the settings table.

@@ -1,4 +1,4 @@
-"""The unlisted stats page."""
+"""The stats page, shown to visitors as Ecosystem Stats."""
 
 import pytest
 from django.core.cache import cache
@@ -78,15 +78,27 @@ def catalogued(profile):
 
 class TestProbeStatsPage:
     def test_it_needs_no_login(self, client, profile):
-        """Unlisted, not private: a password would only stop us looking."""
+        """Public: nothing here is not already on a package page."""
         response = client.get(reverse("probes:stats"))
 
         assert response.status_code == 200
 
-    def test_it_asks_not_to_be_indexed(self, client, profile):
+    def test_it_can_be_indexed_but_not_followed(self, client, profile):
         response = client.get(reverse("probes:stats"))
 
+        assert b'<meta name="robots" content="nofollow">' in response.content
+        assert b"noindex" not in response.content
+
+    def test_the_tables_still_ask_not_to_be_indexed(self, client, profile):
+        response = client.get(reverse("probes:section", args=["symbols"]))
+
         assert b"noindex" in response.content
+
+    def test_it_is_titled_ecosystem_stats(self, client, profile):
+        response = client.get(reverse("probes:stats"))
+
+        assert b"Ecosystem Stats" in response.content
+        assert b"Probe stats" not in response.content
 
     def test_it_shows_the_version_shares(self, client, profile):
         response = client.get(reverse("probes:stats"))
