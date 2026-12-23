@@ -1,5 +1,10 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-22]
+### Changed
+- Link the probe stats page from the footer as Ecosystem Stats ([#1864](https://github.com/djangopackages/djangopackages/pull/1864))
+- Keep the probe stats cache warm instead of rebuilding every 15 minutes ([#1863](https://github.com/djangopackages/djangopackages/pull/1863))
+
 ## [2026-12-21]
 ### Changed
 - [prek]: auto-update hooks ([#1862](https://github.com/djangopackages/djangopackages/pull/1862))
