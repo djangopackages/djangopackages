@@ -1,5 +1,9 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-23]
+### Changed
+- ⬆️ Bump sqlparse from 0.5.4 to 0.6.1 ([#1865](https://github.com/djangopackages/djangopackages/pull/1865))
+
 ## [2026-12-22]
 ### Changed
 - Link the probe stats page from the footer as Ecosystem Stats ([#1864](https://github.com/djangopackages/djangopackages/pull/1864))
