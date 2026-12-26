@@ -157,16 +157,19 @@ class TestProbeStatsPage:
 
         assert b"ugettext_lazy" in response.content
 
-    def test_each_table_pages_on_its_own_parameter(self, client, profile):
-        """Paging the symbols must not reset the settings table."""
-        response = client.get(reverse("probes:stats"), {"symbols": 2, "settings": 1})
+    def test_each_table_has_its_own_parameter(self, client, profile):
+        response = client.get(reverse("probes:stats"))
 
-        assert response.status_code == 200
         sections = {section["param"] for section in response.context["sections"]}
         assert {"symbols", "settings", "patterns", "deps", "libraries"} <= sections
 
     def test_an_out_of_range_page_does_not_break_it(self, client, profile):
-        response = client.get(reverse("probes:stats"), {"symbols": 9999})
+        response = client.get(
+            reverse("probes:stats"),
+            {"symbols": 9999},
+            HTTP_HX_TARGET="probe-section-symbols",
+            **HTMX,
+        )
 
         assert response.status_code == 200
 
@@ -223,11 +226,47 @@ class TestHtmxPaging:
         assert "</html>" not in body
         assert "probe-section-settings" not in body
 
-    def test_without_htmx_the_same_url_renders_the_whole_page(self, client, profile):
-        response = client.get(reverse("probes:stats"), {"symbols": 1})
+    def test_without_htmx_a_query_string_redirects_to_the_bare_page(
+        self, client, profile, django_assert_num_queries
+    ):
+        """Crawlers walked every combination of these and took the site down."""
+        url = reverse("probes:stats")
+        with django_assert_num_queries(0):
+            response = client.get(url, {"symbols": 401, "deps": 11, "gone": 3})
 
-        assert "</html>" in response.content.decode()
-        assert len(response.context["sections"]) == 6
+        assert response.status_code == 302
+        assert response["Location"] == url
+
+    def test_plain_links_go_to_the_page_holding_the_same_rows(self, client, profile):
+        """The overview shows 25 rows a page and the table's own page 50."""
+        profile.symbols = [
+            {"symbol": f"django.thing_{n:03}", "count": 1, "library": "django"}
+            for n in range(130)
+        ]
+        profile.save()
+        cache.clear()
+        overview = reverse("probes:stats")
+        own_page = reverse("probes:section", kwargs={"section": "symbols"})
+
+        response = client.get(overview)
+        section = next(
+            s for s in response.context["sections"] if s["param"] == "symbols"
+        )
+        assert section["next"] == {"href": own_page, "swap": f"{overview}?symbols=2"}
+        assert section["last"] == {
+            "href": f"{own_page}?page=3",
+            "swap": f"{overview}?symbols=6",
+        }
+        assert f'href="{overview}?' not in response.content.decode()
+
+        swapped = client.get(
+            section["last"]["swap"], HTTP_HX_TARGET="probe-section-symbols", **HTMX
+        )
+        last_rows = [row["label"] for row in swapped.context["section"]["rows"]]
+        landed = client.get(section["last"]["href"]).context["section"]
+        assert last_rows
+        assert set(last_rows) <= {row["label"] for row in landed["rows"]}
+        assert 'hx-push-url="false"' in swapped.content.decode()
 
     def test_a_target_we_do_not_recognise_is_a_404(self, client, profile):
         response = client.get(
@@ -318,8 +357,8 @@ class TestSectionPages:
         url = reverse("probes:section", kwargs={"section": "symbols"})
         section = client.get(url, {"q": "django", "page": 1}).context["section"]
 
-        for link in [section["next_url"], section["last_url"]]:
-            if link:
+        for links in [section["next"], section["last"]]:
+            for link in (links or {}).values():
                 assert "q=django" in link
 
 

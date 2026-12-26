@@ -41,3 +41,8 @@ Disallow: /
 
 User-agent: omgili
 Disallow: /
+
+# Paging on the Ecosystem Stats overview. The page itself is fine to index.
+
+User-agent: *
+Disallow: /probes/?

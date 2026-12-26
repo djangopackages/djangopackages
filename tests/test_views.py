@@ -61,6 +61,7 @@ def test_robots_txt(db, tp):
     url = tp.reverse("robots_txt")
     response = tp.client.get(url)
     assert response.status_code == 200
+    assert "User-agent: *\nDisallow: /probes/?\n" in response.content.decode()
 
 
 def test_sitemap_index(db, tp):

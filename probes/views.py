@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.utils.translation import gettext_lazy as _
@@ -186,8 +186,7 @@ class SectionMixin:
     Each table lives in an element whose id is this prefix plus its page
     parameter, which is also what htmx sends back in HX-Target. That
     header is how a view knows which table to re-render, so paging needs
-    no extra query parameter and the URL we push stays the one a plain
-    reload would need.
+    no extra query parameter.
     """
 
     section_template_name = "probes/partials/section.html"
@@ -212,10 +211,24 @@ class SectionMixin:
         page = paginator.get_page(self.request.GET.get(param))
         widest = max((row.packages for row in page.object_list), default=0)
 
-        def link(number):
+        def swap_url(number):
             query = self.request.GET.copy()
             query[param] = number
             return f"{self.request.path}?{query.urlencode()}"
+
+        def page_url(number):
+            if not url:
+                return swap_url(number)
+            # On the overview, the plain link goes to the table's own page.
+            # Pages there are longer, so aim for the one with the same rows.
+            first_row = (number - 1) * per_page
+            target = first_row // ProbeSectionView.PER_PAGE + 1
+            if target == 1:
+                return url
+            return f"{url}?{urlencode({ProbeSectionView.PARAM: target})}"
+
+        def link(number):
+            return {"href": page_url(number), "swap": swap_url(number)}
 
         fields = [field for _heading, field in spec.columns[1:]]
 
@@ -236,16 +249,19 @@ class SectionMixin:
                 }
                 for row in page.object_list
             ],
-            "first_url": link(1) if page.number > 2 else "",
-            "last_url": (
+            # The overview redirects its own query strings away, so paging
+            # there must not leave one in the address bar.
+            "push_url": not url,
+            "first": link(1) if page.number > 2 else None,
+            "last": (
                 link(paginator.num_pages)
                 if page.number < paginator.num_pages - 1
-                else ""
+                else None
             ),
-            "previous_url": link(page.previous_page_number())
-            if page.has_previous()
-            else "",
-            "next_url": link(page.next_page_number()) if page.has_next() else "",
+            "previous": (
+                link(page.previous_page_number()) if page.has_previous() else None
+            ),
+            "next": link(page.next_page_number()) if page.has_next() else None,
         }
 
 
@@ -256,8 +272,10 @@ class ProbeStatsView(SectionMixin, TemplateView):
     once a package page shows it. Linked from the footer and indexable,
     but marked nofollow so crawlers stay off the per-symbol pages.
 
-    Every table is its own paginator with its own query parameter, so
-    paging through the symbols does not reset the settings table.
+    Every table is its own paginator with its own query parameter, which
+    only htmx uses. Six independent parameters make a near-endless set of
+    URLs, and crawlers walking them took the site down, so any other
+    request with a query string is redirected to the bare page.
     """
 
     template_name = "probes/stats.html"
@@ -266,13 +284,14 @@ class ProbeStatsView(SectionMixin, TemplateView):
     def get(self, request, *args, **kwargs):
         """Swap one table for htmx, render the whole page otherwise.
 
-        The links are ordinary anchors with ordinary URLs, so without
-        htmx they still load the page with that table on the asked-for
-        page. htmx only saves the other five tables from being rebuilt
-        and the browser from repainting the whole page.
+        Without htmx the paging links go to the table's own page. The
+        redirect is temporary on purpose: htmx requests the same URLs,
+        and a browser that cached a permanent one would break its paging.
         """
         param = self.requested_section()
         if param is None:
+            if request.META.get("QUERY_STRING"):
+                return redirect(request.path)
             return super().get(request, *args, **kwargs)
         if param not in SECTIONS:
             raise Http404(f"No probe stats section named {param!r}")

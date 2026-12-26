@@ -9,7 +9,8 @@
     The paging links are ordinary anchors with ordinary URLs. htmx
     intercepts them and swaps this element for the fresh one, and the id
     it sends back in HX-Target is how the view knows which table was
-    asked for. Without JavaScript the same href loads the whole page.
+    asked for. Without JavaScript the href loads a whole page: on the
+    overview that is the table's own page, elsewhere the same URL.
 {% endcomment %}
 
 <section class="mt-12" id="{{ section.dom_id }}">
@@ -87,42 +88,42 @@
             <nav class="mt-3 flex items-center justify-between gap-4"
                  aria-label="{{ section.label|default:_('Results') }} {% translate 'pagination' %}">
                 <span class="flex items-center gap-2">
-                    {% if section.first_url %}
+                    {% if section.first %}
                         <a class="btn-secondary"
-                           href="{{ section.first_url }}"
-                           hx-get="{{ section.first_url }}"
+                           href="{{ section.first.href }}"
+                           hx-get="{{ section.first.swap }}"
                            hx-target="#{{ section.dom_id }}"
                            hx-swap="outerHTML"
-                           hx-push-url="true">{% translate "First" %}</a>
+                           hx-push-url="{{ section.push_url|yesno:'true,false' }}">{% translate "First" %}</a>
                     {% endif %}
-                    {% if section.previous_url %}
+                    {% if section.previous %}
                         <a class="btn-secondary"
-                           href="{{ section.previous_url }}"
-                           hx-get="{{ section.previous_url }}"
+                           href="{{ section.previous.href }}"
+                           hx-get="{{ section.previous.swap }}"
                            hx-target="#{{ section.dom_id }}"
                            hx-swap="outerHTML"
-                           hx-push-url="true">{% translate "Previous" %}</a>
+                           hx-push-url="{{ section.push_url|yesno:'true,false' }}">{% translate "Previous" %}</a>
                     {% endif %}
                 </span>
                 <span class="text-muted-foreground text-sm">
                     {% blocktranslate with page=section.page.number pages=section.paginator.num_pages %}Page {{ page }} of {{ pages }}{% endblocktranslate %}
                 </span>
                 <span class="flex items-center gap-2">
-                    {% if section.next_url %}
+                    {% if section.next %}
                         <a class="btn-secondary"
-                           href="{{ section.next_url }}"
-                           hx-get="{{ section.next_url }}"
+                           href="{{ section.next.href }}"
+                           hx-get="{{ section.next.swap }}"
                            hx-target="#{{ section.dom_id }}"
                            hx-swap="outerHTML"
-                           hx-push-url="true">{% translate "Next" %}</a>
+                           hx-push-url="{{ section.push_url|yesno:'true,false' }}">{% translate "Next" %}</a>
                     {% endif %}
-                    {% if section.last_url %}
+                    {% if section.last %}
                         <a class="btn-secondary"
-                           href="{{ section.last_url }}"
-                           hx-get="{{ section.last_url }}"
+                           href="{{ section.last.href }}"
+                           hx-get="{{ section.last.swap }}"
                            hx-target="#{{ section.dom_id }}"
                            hx-swap="outerHTML"
-                           hx-push-url="true">{% translate "Last" %}</a>
+                           hx-push-url="{{ section.push_url|yesno:'true,false' }}">{% translate "Last" %}</a>
                     {% endif %}
                 </span>
             </nav>
