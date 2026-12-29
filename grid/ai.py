@@ -17,7 +17,7 @@ from django.conf import settings
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, BoolCriteria
 
-MODEL = "typesafe:jev-latest"
+MODEL = "typesafe:jev-1.16.0"
 
 # Project bar for acting on a model's answer. Below this a verdict is reported
 # as unsure rather than counted for or against.
