@@ -93,7 +93,7 @@ dependencies = [
     "django-reversion",
     "django-secure",
     "django-structlog",
-    "django-tailwind-cli>=4.10.1",
+    "django-tailwind-cli>=4.12.0",
     "django-waffle",
     "Django>5.0",
     "djangorestframework<3.19",
@@ -161,7 +161,7 @@ docs = [
   "zensical",
   # 2.0.3 switched from griffe to griffelib; older releases install a second
   # top-level `griffe` package that collides with the one pydantic-ai pulls in.
-  "mkdocstrings-python>=2.0.11",
+  "mkdocstrings-python>=2.0.12",
 ]
 
 maintenance = [
