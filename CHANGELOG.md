@@ -1,5 +1,9 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-29]
+### Changed
+- ⬆️ Bump the all-dependencies group with 11 updates ([#1866](https://github.com/djangopackages/djangopackages/pull/1866))
+
 ## [2026-12-23]
 ### Changed
 - ⬆️ Bump sqlparse from 0.5.4 to 0.6.1 ([#1865](https://github.com/djangopackages/djangopackages/pull/1865))
