@@ -1,5 +1,9 @@
 <!-- GENERATOR_PLACEHOLDER -->
 
+## [2026-12-30]
+### Changed
+- ⬆️ Bump the all-dependencies group with 8 updates ([#1869](https://github.com/djangopackages/djangopackages/pull/1869))
+
 ## [2026-12-29]
 ### Changed
 - ⬆️ Bump the all-dependencies group with 11 updates ([#1866](https://github.com/djangopackages/djangopackages/pull/1866))
